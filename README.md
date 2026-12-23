@@ -19,14 +19,17 @@ An immersive, scroll-driven explainer that breaks down 5G architecture — from 
 - **CSS 3D effects** — perspective transforms, animated radio waves, signal connectors
 - **Responsive design** — works on mobile, tablet, desktop
 - **Accessibility** — respects `prefers-reduced-motion`
-- **Zero dependencies** — pure HTML, CSS, and vanilla JavaScript
+- **Three.js 3D scenes** — wireframe tower, orbiting data packets, O-RAN exploded view, bandwidth wave field
+- **Canvas waveform renderer** — real-time frequency visualization per spectrum band
 
 ## Tech Stack
 
 - HTML5 semantic markup
 - CSS3 (3D transforms, glassmorphism, keyframe animations, Grid)
-- Vanilla JavaScript (Intersection Observer, scroll events, counter animations)
-- Google Fonts (Sora + Inter)
+- Three.js (3D models, particle systems, CatmullRom spline paths)
+- Canvas 2D API (live waveform rendering)
+- Vanilla JavaScript (Intersection Observer, scroll events)
+- Google Fonts (Sora + Inter + JetBrains Mono)
 
 ## Related Project
 
@@ -34,7 +37,7 @@ An immersive, scroll-driven explainer that breaks down 5G architecture — from 
 
 ## Live Demo
 
-> Coming soon — will be deployed on Netlify
+🔗 **[https://5g-decoded.netlify.app](https://5g-decoded.netlify.app)**
 
 ## Author
 
