@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5G Decoded — Understanding 5G Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060f;--surface:rgba(255,255,255,0.03);
+  --glass:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.1);--glass-strong:rgba(255,255,255,0.09);
+  --text:#e2e8f0;--text-dim:#94a3b8;--text-bright:#f8fafc;
+  --orange:#ff6b35;--orange-soft:#ff8c5a;--orange-glow:rgba(255,107,53,0.25);
+  --teal:#00d4aa;--teal-glow:rgba(0,212,170,0.2);
+  --blue:#3b82f6;--violet:#8b5cf6;--warm:#fbbf24;--rose:#f43f5e;
+  --font-display:'Sora',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);--radius:16px;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--text-bright);line-height:1.15}
+a{color:var(--orange);text-decoration:none}
+canvas.scene3d{position:absolute;inset:0;z-index:0;pointer-events:none}
+
+/* Glass */
+.glass{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.glass-strong{background:var(--glass-strong);border:1px solid rgba(255,255,255,0.14);border-radius:var(--radius);backdrop-filter:blur(32px)}
+
+/* Section */
+.sec{min-height:100vh;display:flex;align-items:center;padding:100px 0;position:relative;overflow:hidden}
+.sec-inner{max-width:1140px;margin:0 auto;padding:0 36px;width:100%;position:relative;z-index:2}
+.sec-intro{max-width:620px;margin-bottom:56px}
+.sec-intro .why{font-family:var(--font-mono);font-size:.75rem;color:var(--orange);letter-spacing:.03em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec-intro .why::before{content:'';width:24px;height:1px;background:var(--orange)}
+.sec-intro h2{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:700;margin-bottom:14px}
+.sec-intro p{color:var(--text-dim);font-size:1rem;line-height:1.75}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.vis{opacity:1;transform:none}
+
+/* Scroll bar */
+.scroll-bar{position:fixed;top:0;left:0;width:100%;height:3px;z-index:200;background:rgba(255,255,255,0.04)}
+.scroll-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--orange),var(--teal));transition:width 60ms}
+
+/* Side dots */
+.side-dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:14px}
+.side-dot{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);background:transparent;cursor:pointer;transition:all .3s;padding:0}
+.side-dot.on{border-color:var(--orange);background:var(--orange);box-shadow:0 0 10px var(--orange-glow)}
+
+/* =========== HERO =========== */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative}
+.hero-wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:0 36px;width:100%}
+.hero-content{max-width:600px;display:flex;flex-direction:column;gap:20px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.72rem;color:var(--orange);padding:6px 14px;border-radius:20px;border:1px solid rgba(255,107,53,0.25);background:rgba(255,107,53,0.06);width:fit-content}
+.hero-tag .pulse{width:6px;height:6px;border-radius:50%;background:var(--orange);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.6)}}
+.hero-title{font-size:clamp(3.2rem,9vw,6rem);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.hero-title .grad{background:linear-gradient(135deg,var(--text-bright) 20%,var(--orange) 60%,var(--teal) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.1rem;color:var(--text-dim);line-height:1.75;max-width:480px}
+.hero-sub strong{color:var(--text-bright);font-weight:500}
+.hero-metrics{display:flex;gap:28px;margin-top:8px}
+.metric{padding:16px 20px;border-radius:14px;display:flex;flex-direction:column;gap:2px;min-width:110px}
+.metric-val{font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--text-bright);display:flex;align-items:baseline;gap:4px}
+.metric-val small{font-size:.75rem;font-weight:500;color:var(--orange)}
+.metric-label{font-size:.72rem;color:var(--text-dim)}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text-dim);font-size:.75rem;font-family:var(--font-mono);z-index:1}
+.scroll-line{width:1px;height:40px;position:relative;overflow:hidden;background:rgba(255,255,255,0.08)}
+.scroll-line::after{content:'';position:absolute;top:-40px;left:0;width:1px;height:40px;background:linear-gradient(to bottom,transparent,var(--orange));animation:scrollDown 1.8s ease-in-out infinite}
+@keyframes scrollDown{0%{top:-40px}100%{top:40px}}
+
+/* =========== WHAT IS 5G =========== */
+.what-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.what-card{padding:28px;position:relative;overflow:hidden;transition:transform .3s var(--ease)}
+.what-card:hover{transform:translateY(-4px)}
+.what-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0}
+.what-card:nth-child(1)::before{background:var(--orange)}
+.what-card:nth-child(2)::before{background:var(--teal)}
+.what-card:nth-child(3)::before{background:var(--violet)}
+.what-emoji{font-size:2rem;margin-bottom:14px;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface)}
+.what-card h3{font-size:1.1rem;margin-bottom:8px}
+.what-card p{font-size:.88rem;color:var(--text-dim);line-height:1.65}
+.comparison-bar{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:.75rem}
+.bar-label{width:28px;font-family:var(--font-mono);color:var(--text-dim);font-weight:500;flex-shrink:0}
+.bar-track{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,0.05);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1.2s var(--ease)}
+.bar-fill.f4g{background:var(--text-dim);width:0}
+.bar-fill.f5g{background:var(--orange);width:0}
+
+/* =========== PACKET JOURNEY — 3D =========== */
+#packet-section{position:relative}
+.packet-journey-label{position:absolute;z-index:3;padding:14px 22px;border-radius:14px;max-width:280px;pointer-events:none;opacity:0;transition:opacity .4s}
+.packet-journey-label.vis{opacity:1}
+.packet-journey-label h4{font-size:.9rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.packet-journey-label h4 .tag{font-family:var(--font-mono);font-size:.65rem;padding:2px 8px;border-radius:5px;background:rgba(255,255,255,0.06)}
+.packet-journey-label p{font-size:.78rem;color:var(--text-dim);line-height:1.6}
+
+/* =========== O-RAN 3D =========== */
+.oran-info-panel{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.oran-layer-card{padding:22px;cursor:pointer;transition:all .3s var(--ease);position:relative;overflow:hidden}
+.oran-layer-card:hover{transform:translateY(-2px)}
+.oran-layer-card.active{border-color:var(--orange)}
+.oran-layer-card h4{font-size:.95rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.oran-layer-card h4 .layer-dot{width:10px;height:10px;border-radius:50%}
+.oran-layer-card p{font-size:.8rem;color:var(--text-dim);line-height:1.6}
+.oran-layer-card .data-flow{font-family:var(--font-mono);font-size:.7rem;color:var(--text-dim);margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03)}
+
+/* =========== 5G CORE =========== */
+.core-svg-wrap{width:100%;max-width:700px;margin:0 auto;aspect-ratio:7/4}
+.core-svg-wrap svg{width:100%;height:100%}
+.core-svg-wrap svg text{font-family:var(--font-mono)}
+.packet-dot{opacity:.85}
+.core-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.core-card{padding:20px;text-align:center;transition:all .3s var(--ease);cursor:pointer;position:relative;overflow:hidden}
+.core-card.active{border-color:rgba(139,92,246,0.3)}
+.core-card h4{font-size:.95rem;margin-bottom:4px}
+.core-card .role{font-family:var(--font-mono);font-size:.7rem;color:var(--text-dim);margin-bottom:8px}
+.core-card p{font-size:.8rem;color:var(--text-dim);line-height:1.6}
+.plane-tag{display:inline-block;margin-top:8px;font-family:var(--font-mono);font-size:.65rem;padding:3px 10px;border-radius:6px}
+.plane-tag.ctrl{background:rgba(139,92,246,0.12);color:var(--violet)}
+.plane-tag.user{background:rgba(0,212,170,0.1);color:var(--teal)}
+
+/* =========== BANDWIDTH VISUALIZER =========== */
+.bw-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.bw-live{padding:28px;min-height:280px;position:relative;overflow:hidden}
+.bw-live canvas{width:100%!important;height:200px!important;border-radius:10px}
+.bw-live h4{font-size:.9rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.bw-live h4 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.5s ease-in-out infinite}
+.bw-bands{display:flex;flex-direction:column;gap:12px}
+.bw-band{padding:18px 22px;cursor:pointer;transition:all .3s var(--ease)}
+.bw-band:hover{transform:translateX(4px)}
+.bw-band.active{border-color:var(--orange)}
+.bw-band h4{font-size:.95rem;margin-bottom:2px}
+.bw-band .freq{font-family:var(--font-mono);font-size:.75rem;color:var(--orange);margin-bottom:6px}
+.bw-band p{font-size:.8rem;color:var(--text-dim);line-height:1.6}
+.bw-band .bw-meter{margin-top:10px;height:6px;border-radius:3px;background:rgba(255,255,255,0.05);overflow:hidden}
+.bw-band .bw-meter-fill{height:100%;border-radius:3px;transition:width 1s var(--ease);width:0}
+
+/* =========== NETWORK SLICING =========== */
+.slice-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.slice-selector{display:flex;flex-direction:column;gap:10px}
+.slice-opt{padding:20px 24px;border-radius:14px;cursor:pointer;transition:all .3s var(--ease);border:1px solid transparent;background:var(--surface)}
+.slice-opt:hover{background:var(--glass)}
+.slice-opt.on{border-color:var(--orange);background:rgba(255,107,53,0.05)}
+.slice-opt h4{font-size:1rem;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.slice-opt h4 .dot{width:8px;height:8px;border-radius:50%}
+.slice-opt p{font-size:.8rem;color:var(--text-dim);line-height:1.6}
+.slice-detail{padding:32px;min-height:340px;display:flex;flex-direction:column;gap:20px}
+.slice-detail h3{font-size:1.5rem;font-weight:700}
+.slice-detail>p{color:var(--text-dim);font-size:.9rem;line-height:1.75}
+.slice-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.s-stat{padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);text-align:center}
+.s-stat .val{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--text-bright)}
+.s-stat .lbl{font-size:.7rem;color:var(--text-dim);margin-top:2px}
+.slice-uses{display:flex;flex-wrap:wrap;gap:8px}
+.slice-use{padding:5px 14px;border-radius:8px;font-family:var(--font-mono);font-size:.72rem;background:rgba(255,255,255,0.04);color:var(--text-dim);border:1px solid var(--glass-border)}
+
+/* =========== NETPULSE =========== */
+.np-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.np-browser{border-radius:14px;overflow:hidden;position:relative}
+.np-browser::before{content:'';position:absolute;inset:-1px;border-radius:14px;background:linear-gradient(135deg,rgba(255,107,53,0.2),rgba(0,212,170,0.2));z-index:0;pointer-events:none}
+.np-browser-inner{position:relative;z-index:1;background:var(--bg);border-radius:13px;overflow:hidden}
+.np-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--glass-border)}
+.np-dots{display:flex;gap:6px}
+.np-dots span{width:10px;height:10px;border-radius:50%}
+.np-dots span:nth-child(1){background:#ff5f57}
+.np-dots span:nth-child(2){background:#febc2e}
+.np-dots span:nth-child(3){background:#28c840}
+.np-url{font-family:var(--font-mono);font-size:.7rem;color:var(--text-dim);background:rgba(255,255,255,0.04);padding:4px 12px;border-radius:6px;flex:1;max-width:300px}
+.np-dash{padding:20px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.np-kpi{padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border)}
+.np-kpi-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);margin-bottom:4px}
+.np-kpi-val{font-family:var(--font-display);font-size:1.2rem;font-weight:700}
+.np-kpi-trend{font-family:var(--font-mono);font-size:.65rem;margin-top:2px}
+.np-kpi-trend.up{color:var(--teal)}.np-kpi-trend.dn{color:var(--orange)}
+.mini-chart{margin-top:8px;height:28px}
+.mini-chart svg{width:100%;height:100%}
+.np-info{display:flex;flex-direction:column;gap:20px}
+.np-info h3{font-size:1.6rem;font-weight:700;line-height:1.2}
+.np-info>p{color:var(--text-dim);font-size:.92rem;line-height:1.75}
+.np-features{display:flex;flex-direction:column;gap:8px}
+.np-feat{display:flex;align-items:center;gap:10px;font-size:.88rem}
+.np-feat .check{width:22px;height:22px;border-radius:6px;background:rgba(0,212,170,0.1);display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:.7rem;flex-shrink:0}
+.np-cta{display:flex;gap:14px;margin-top:4px}
+.btn{padding:12px 28px;border-radius:12px;font-family:var(--font-display);font-weight:600;font-size:.88rem;text-decoration:none;transition:all .3s var(--ease);border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--orange);color:white}
+.btn-primary:hover{box-shadow:0 0 32px var(--orange-glow);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--text-bright);border:1px solid var(--glass-border)}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.np-stack{display:flex;gap:8px;flex-wrap:wrap}
+.np-stack span{padding:4px 12px;border-radius:8px;font-family:var(--font-mono);font-size:.7rem;background:var(--surface);color:var(--text-dim);border:1px solid var(--glass-border)}
+
+footer{text-align:center;padding:48px 36px;border-top:1px solid var(--glass-border);color:var(--text-dim);font-size:.82rem}
+
+@media(max-width:768px){
+  .what-cards,.core-cards{grid-template-columns:1fr}
+  .oran-info-panel,.slice-layout,.bw-layout,.np-layout{grid-template-columns:1fr}
+  .hero-metrics{flex-wrap:wrap;gap:12px}
+  .side-dots{display:none}
+}
+@media(max-width:480px){.hero-metrics{flex-direction:column}.hero-title{font-size:2.6rem}.slice-stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="scroll-bar"><div class="scroll-fill" id="sf"></div></div>
+<nav class="side-dots" id="sideDots">
+  <div class="side-dot on" data-s="hero"></div>
+  <div class="side-dot" data-s="what"></div>
+  <div class="side-dot" data-s="packet-section"></div>
+  <div class="side-dot" data-s="oran"></div>
+  <div class="side-dot" data-s="core"></div>
+  <div class="side-dot" data-s="bandwidth"></div>
+  <div class="side-dot" data-s="slicing"></div>
+  <div class="side-dot" data-s="netpulse"></div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <canvas id="hero-canvas" class="scene3d"></canvas>
+  <div class="hero-wrap">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="pulse"></span>Interactive 5G Explorer</div>
+      <h1 class="hero-title"><span class="grad">5G<br>Decoded</span></h1>
+      <p class="hero-sub">Zero jargon. Pure understanding. Scroll to discover <strong>how 5G actually works</strong> — from the signal leaving your phone to the data reaching the cloud.</p>
+      <div class="hero-metrics">
+        <div class="metric glass"><span class="metric-val">20 <small>Gbps</small></span><span class="metric-label">Peak download</span></div>
+        <div class="metric glass"><span class="metric-val">1 <small>ms</small></span><span class="metric-label">Response time</span></div>
+        <div class="metric glass"><span class="metric-val">1M <small>/km²</small></span><span class="metric-label">Devices</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Scroll to explore</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ============ WHAT IS 5G ============ -->
+<section id="what" class="sec">
+  <canvas id="what-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">Why should you care?</div>
+      <h2>What Even Is 5G?</h2>
+      <p>You've heard "5G" everywhere — on your phone, in ads, in the news. But what does it actually mean? It's not just faster internet. It's a completely new way networks are built.</p>
+    </div>
+    <div class="what-cards reveal">
+      <div class="what-card glass">
+        <div class="what-emoji">⚡</div>
+        <h3>It's Not Just "Faster 4G"</h3>
+        <p>5G is a ground-up redesign. New radio tech, new core, new spectrum. Think of upgrading from a highway to a teleporter.</p>
+        <div class="comparison-bar">
+          <div class="bar-row"><span class="bar-label">4G</span><div class="bar-track"><div class="bar-fill f4g" data-w="20%"></div></div></div>
+          <div class="bar-row"><span class="bar-label">5G</span><div class="bar-track"><div class="bar-fill f5g" data-w="95%"></div></div></div>
+        </div>
+      </div>
+      <div class="what-card glass">
+        <div class="what-emoji">🏗️</div>
+        <h3>Three Big Promises</h3>
+        <p><strong>eMBB</strong> — blazing speed for video/AR. <strong>URLLC</strong> — near-zero delay for self-driving cars. <strong>mMTC</strong> — connecting a million sensors per km².</p>
+      </div>
+      <div class="what-card glass">
+        <div class="what-emoji">🧩</div>
+        <h3>Why It's Built Differently</h3>
+        <p>5G uses <strong>network slicing</strong> — one physical network split into virtual ones. A surgeon gets different network quality than a Netflix stream.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3D PACKET JOURNEY — Phone → Tower → Core → Internet ============ -->
+<section id="packet-section" class="sec" style="min-height:120vh">
+  <canvas id="packet-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">Watch the data travel</div>
+      <h2>The Signal Journey — Live</h2>
+      <p>Every time you tap "send," your data makes a physical journey. Watch it unfold in 3D — from your phone, through radio waves, into the tower, through the core, and out to the internet.</p>
+    </div>
+    <!-- Floating labels positioned by JS -->
+    <div class="packet-journey-label glass-strong" id="pj-phone" style="bottom:15%;left:5%">
+      <h4>📱 Your Phone <span class="tag">UE</span></h4>
+      <p>Encodes your data using OFDM — splits it across thousands of tiny frequency channels sent simultaneously.</p>
+    </div>
+    <div class="packet-journey-label glass-strong" id="pj-tower" style="bottom:50%;left:30%">
+      <h4>📡 The Tower <span class="tag">gNB</span></h4>
+      <p>Massive MIMO antennas with 64–256 elements catch your signal using beamforming — like a spotlight aimed right at you.</p>
+    </div>
+    <div class="packet-journey-label glass-strong" id="pj-core" style="bottom:35%;right:25%">
+      <h4>🧠 5G Core <span class="tag">5GC</span></h4>
+      <p>AMF authenticates you, SMF routes your session, UPF forwards the actual data. All microservices. All in milliseconds.</p>
+    </div>
+    <div class="packet-journey-label glass-strong" id="pj-internet" style="bottom:15%;right:5%">
+      <h4>🌐 Internet <span class="tag">DN</span></h4>
+      <p>Your packet exits through the N6 interface. Round trip? Under 10ms. That's what enables real-time surgery and gaming.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ O-RAN 3D — Tower Disassembled ============ -->
+<section id="oran" class="sec">
+  <canvas id="oran-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">Inside the tower</div>
+      <h2>Open RAN — Disassembled in 3D</h2>
+      <p>Traditional towers are vendor black boxes. Open RAN splits them into 3 layers you can mix and match. Click each layer to see what happens to your data inside it.</p>
+    </div>
+    <div class="oran-info-panel reveal">
+      <div class="oran-layer-card glass active" data-layer="ru">
+        <h4><span class="layer-dot" style="background:var(--orange)"></span>Radio Unit (RU)</h4>
+        <p>Mounted on the tower. Converts digital signals to radio waves. Handles the antennas and beamforming that aim signals at your phone.</p>
+        <div class="data-flow">📶 L1 PHY → Digital Front-End → Analog RF → Antenna</div>
+      </div>
+      <div class="oran-layer-card glass" data-layer="du">
+        <h4><span class="layer-dot" style="background:var(--teal)"></span>Distributed Unit (DU)</h4>
+        <p>Near the tower. Real-time processing — scheduling which users get which time slots, encoding/decoding, error correction at Layer 2.</p>
+        <div class="data-flow">📊 MAC Scheduling → RLC Segmentation → L1 Processing</div>
+      </div>
+      <div class="oran-layer-card glass" data-layer="cu">
+        <h4><span class="layer-dot" style="background:var(--violet)"></span>Central Unit (CU)</h4>
+        <p>In the data center. Handles handovers between towers, encryption, and connects to the 5G Core via NGAP protocol.</p>
+        <div class="data-flow">🔐 PDCP Encryption → SDAP QoS → NGAP → 5G Core</div>
+      </div>
+      <div class="oran-layer-card glass" data-layer="ric">
+        <h4><span class="layer-dot" style="background:var(--warm)"></span>RIC — The AI Brain</h4>
+        <p>RAN Intelligent Controller. Uses AI/ML to optimize the network in real-time — load balancing, interference management, energy saving.</p>
+        <div class="data-flow">🤖 Near-RT RIC (xApps) ↔ Non-RT RIC (rApps)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5G CORE ============ -->
+<section id="core" class="sec">
+  <canvas id="core-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">The cloud-native brain</div>
+      <h2>Inside the 5G Core</h2>
+      <p>The 5G Core is built from independent microservices. Each function does one job. Watch the data packets flow between them — control plane in violet, user plane in teal.</p>
+    </div>
+    <div class="reveal">
+      <div class="core-svg-wrap">
+        <svg viewBox="0 0 700 300">
+          <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path id="pa" d="M120,150 C220,150 220,80 350,80" stroke="var(--violet)" stroke-width="1.5" fill="none" stroke-dasharray="6,4" opacity=".4"/>
+          <path id="pb" d="M350,80 C480,80 480,150 580,150" stroke="var(--teal)" stroke-width="1.5" fill="none" stroke-dasharray="6,4" opacity=".4"/>
+          <path id="pc" d="M120,150 Q350,250 580,150" stroke="rgba(255,255,255,.08)" stroke-width="1" fill="none" stroke-dasharray="4,6"/>
+          <path id="pd" d="M580,150 L660,150" stroke="var(--orange)" stroke-width="1.5" fill="none" stroke-dasharray="6,4" opacity=".5"/>
+          <circle class="packet-dot" r="4" fill="var(--violet)" filter="url(#glow)"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#pa"/></animateMotion></circle>
+          <circle class="packet-dot" r="4" fill="var(--teal)" filter="url(#glow)"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#pb"/></animateMotion></circle>
+          <circle class="packet-dot" r="3" fill="var(--orange)" filter="url(#glow)"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#pd"/></animateMotion></circle>
+          <circle class="packet-dot" r="3" fill="rgba(255,255,255,.3)"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#pc"/></animateMotion></circle>
+          <g opacity=".6"><circle cx="40" cy="150" r="20" fill="none" stroke="var(--text-dim)" stroke-width="1"/><text x="40" y="154" text-anchor="middle" fill="var(--text-dim)" font-size="10">UE</text></g>
+          <line x1="60" y1="150" x2="100" y2="150" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="4,4"/>
+          <g style="cursor:pointer" data-cc="0"><circle cx="120" cy="150" r="34" fill="var(--bg)" stroke="var(--violet)" stroke-width="2"/><text x="120" y="145" text-anchor="middle" fill="var(--violet)" font-size="14" font-weight="600">AMF</text><text x="120" y="162" text-anchor="middle" fill="var(--text-dim)" font-size="8">Access Mgmt</text></g>
+          <g style="cursor:pointer" data-cc="1"><circle cx="350" cy="80" r="34" fill="var(--bg)" stroke="var(--violet)" stroke-width="2"/><text x="350" y="75" text-anchor="middle" fill="var(--violet)" font-size="14" font-weight="600">SMF</text><text x="350" y="92" text-anchor="middle" fill="var(--text-dim)" font-size="8">Session Mgmt</text></g>
+          <g style="cursor:pointer" data-cc="2"><circle cx="580" cy="150" r="34" fill="var(--bg)" stroke="var(--teal)" stroke-width="2"/><text x="580" y="145" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="600">UPF</text><text x="580" y="162" text-anchor="middle" fill="var(--text-dim)" font-size="8">User Plane</text></g>
+          <g opacity=".6"><circle cx="660" cy="150" r="18" fill="none" stroke="var(--orange)" stroke-width="1.5"/><text x="660" y="154" text-anchor="middle" fill="var(--orange)" font-size="10">DN</text></g>
+          <text x="350" y="280" text-anchor="middle" fill="var(--text-dim)" font-size="9">Control plane (violet) · User plane (teal) · Exit (orange)</text>
+        </svg>
+      </div>
+      <div class="core-cards">
+        <div class="core-card glass active" data-ci="0"><h4>AMF</h4><div class="role">Access &amp; Mobility</div><p>Your first contact. Authenticates your SIM, registers your device, tracks you as you move between towers.</p><span class="plane-tag ctrl">Control Plane</span></div>
+        <div class="core-card glass" data-ci="1"><h4>SMF</h4><div class="role">Session Management</div><p>Sets up your data session. Assigns your IP address. Picks which UPF to route your traffic through.</p><span class="plane-tag ctrl">Control Plane</span></div>
+        <div class="core-card glass" data-ci="2"><h4>UPF</h4><div class="role">User Plane Function</div><p>The highway. Moves your actual data packets between the radio network and the internet. Enforces QoS.</p><span class="plane-tag user">User Plane</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BANDWIDTH / SPECTRUM — Live Waveform ============ -->
+<section id="bandwidth" class="sec">
+  <canvas id="bw-bg-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">The radio waves</div>
+      <h2>Bandwidth — See the Waves</h2>
+      <p>5G doesn't use one frequency — it uses multiple spectrum bands. Each band is a trade-off: wider coverage or faster speed. Watch the live waveforms below.</p>
+    </div>
+    <div class="bw-layout reveal">
+      <div class="bw-live glass-strong">
+        <h4><span class="live-dot"></span> Live Waveform — <span id="bw-band-name">Sub-6 GHz</span></h4>
+        <canvas id="waveCanvas" width="500" height="200"></canvas>
+      </div>
+      <div class="bw-bands">
+        <div class="bw-band glass active" data-band="sub6">
+          <h4>Sub-6 GHz</h4>
+          <div class="freq">600 MHz – 6 GHz</div>
+          <p>The workhorse. Wide coverage, penetrates walls. This is the 5G most people use daily. Range: several km.</p>
+          <div class="bw-meter"><div class="bw-meter-fill" data-w="65%" style="background:var(--teal)"></div></div>
+        </div>
+        <div class="bw-band glass" data-band="mmwave">
+          <h4>mmWave</h4>
+          <div class="freq">24 GHz – 39 GHz</div>
+          <p>The rocket. Multi-gigabit speeds but only ~200m range. Perfect for stadiums and dense city centers.</p>
+          <div class="bw-meter"><div class="bw-meter-fill" data-w="95%" style="background:var(--orange)"></div></div>
+        </div>
+        <div class="bw-band glass" data-band="low">
+          <h4>Low Band</h4>
+          <div class="freq">600 – 900 MHz</div>
+          <p>Maximum coverage, rural areas. Slower speeds but the signal travels for miles and goes through buildings easily.</p>
+          <div class="bw-meter"><div class="bw-meter-fill" data-w="30%" style="background:var(--violet)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NETWORK SLICING ============ -->
+<section id="slicing" class="sec">
+  <canvas id="slice-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal">
+      <div class="why">One network, many purposes</div>
+      <h2>Network Slicing Explained</h2>
+      <p>Imagine one road being a highway, a bike lane, and a railway at the same time. That's slicing — one physical 5G network divided into virtual networks, each tuned for a different job.</p>
+    </div>
+    <div class="slice-layout reveal">
+      <div class="slice-selector">
+        <div class="slice-opt on" data-sl="embb"><h4><span class="dot" style="background:var(--orange)"></span>eMBB</h4><p>Enhanced Mobile Broadband — maximum speed for streaming, AR/VR, big downloads</p></div>
+        <div class="slice-opt" data-sl="urllc"><h4><span class="dot" style="background:var(--teal)"></span>URLLC</h4><p>Ultra-Reliable Low Latency — mission-critical comms where milliseconds save lives</p></div>
+        <div class="slice-opt" data-sl="mmtc"><h4><span class="dot" style="background:var(--violet)"></span>mMTC</h4><p>Massive Machine-Type — connecting a million IoT sensors per square kilometer</p></div>
+      </div>
+      <div id="sliceDetail" class="slice-detail glass-strong"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NETPULSE CTA ============ -->
+<section id="netpulse" class="sec">
+  <canvas id="np-canvas" class="scene3d"></canvas>
+  <div class="sec-inner">
+    <div class="sec-intro reveal" style="max-width:700px">
+      <div class="why">See it in action</div>
+      <h2>NetPulse 5G — Live Monitoring Dashboard</h2>
+      <p>Everything above isn't just theory. I built <strong>NetPulse 5G</strong> — a full-stack dashboard that monitors Open5GS networks in real time. Demo data included.</p>
+    </div>
+    <div class="np-layout reveal">
+      <div class="np-browser">
+        <div class="np-browser-inner">
+          <div class="np-bar"><div class="np-dots"><span></span><span></span><span></span></div><div class="np-url">netpluse-5g-live.netlify.app</div></div>
+          <div class="np-dash">
+            <div class="np-kpi"><div class="np-kpi-label">Active UEs</div><div class="np-kpi-val" style="color:var(--teal)">2,847</div><div class="np-kpi-trend up">↑ 12%</div><div class="mini-chart"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline fill="none" stroke="var(--teal)" stroke-width="1.5" points="0,20 15,18 30,22 45,14 60,16 75,8 100,4" opacity=".5"/></svg></div></div>
+            <div class="np-kpi"><div class="np-kpi-label">Throughput</div><div class="np-kpi-val" style="color:var(--orange)">4.2 Gbps</div><div class="np-kpi-trend up">↑ 8%</div><div class="mini-chart"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline fill="none" stroke="var(--orange)" stroke-width="1.5" points="0,24 20,20 40,22 55,12 70,14 85,6 100,8" opacity=".5"/></svg></div></div>
+            <div class="np-kpi"><div class="np-kpi-label">Latency</div><div class="np-kpi-val" style="color:var(--blue)">2.1 ms</div><div class="np-kpi-trend dn">↓ 15%</div><div class="mini-chart"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline fill="none" stroke="var(--blue)" stroke-width="1.5" points="0,8 20,10 40,6 55,12 70,8 85,14 100,20" opacity=".5"/></svg></div></div>
+            <div class="np-kpi"><div class="np-kpi-label">Alarms</div><div class="np-kpi-val" style="color:var(--rose)">3</div><div class="np-kpi-trend" style="color:var(--rose)">● Critical</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="np-info">
+        <h3>Monitor Your 5G Network — Or Explore Demo Data</h3>
+        <p>Built with Angular, Node.js, and MongoDB. Whether you're running Open5GS in a lab or just curious — the demo mode has realistic data to explore.</p>
+        <div class="np-features">
+          <div class="np-feat"><span class="check">✓</span>13 real-time KPIs with configurable thresholds</div>
+          <div class="np-feat"><span class="check">✓</span>Network inventory with interactive street map</div>
+          <div class="np-feat"><span class="check">✓</span>Fault management with demo mode</div>
+          <div class="np-feat"><span class="check">✓</span>Role-based access &amp; guided welcome tour</div>
+        </div>
+        <div class="np-cta">
+          <a href="https://netpluse-5g-live.netlify.app/" target="_blank" rel="noopener" class="btn btn-primary">Try Live Demo →</a>
+          <a href="https://github.com/SaiGaneshhtml/netpulse-5g" target="_blank" rel="noopener" class="btn btn-ghost">View Source</a>
+        </div>
+        <div class="np-stack"><span>Angular</span><span>Node.js</span><span>MongoDB</span><span>Docker</span><span>Open5GS</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><p>Built by <a href="https://github.com/SaiGaneshhtml" target="_blank" rel="noopener">Sai Ganesh</a> · 5G Decoded · 2024</p></footer>
+
+<script>
+(function(){
+'use strict';
+const motionOk=!window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cols={orange:0xff6b35,teal:0x00d4aa,violet:0x8b5cf6,warm:0xfbbf24,blue:0x3b82f6,rose:0xf43f5e};
+
+/* ===== HELPER: create renderer ===== */
+function mkR(canvas,w,h){
+  const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  r.setSize(w,h);r.setPixelRatio(Math.min(devicePixelRatio,2));return r;
+}
+
+/* ================================================================
+   HERO — 5G Tower + orbiting data packets + signal rings
+   ================================================================ */
+(function heroScene(){
+  const c=document.getElementById('hero-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+  cam.position.set(5,2,14);
+
+  // Tower
+  const tG=new THREE.Group();
+  tG.add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6,8,1,true),new THREE.MeshBasicMaterial({color:cols.orange,wireframe:true,transparent:true,opacity:.25})));
+  const plat=new THREE.Mesh(new THREE.CylinderGeometry(.6,.3,1,6,1,true),new THREE.MeshBasicMaterial({color:cols.teal,wireframe:true,transparent:true,opacity:.3}));
+  plat.position.y=3.5;tG.add(plat);
+  const ant=new THREE.Mesh(new THREE.ConeGeometry(.15,2,4,1,true),new THREE.MeshBasicMaterial({color:cols.violet,wireframe:true,transparent:true,opacity:.35}));
+  ant.position.y=5;tG.add(ant);
+  tG.position.set(6,-2,0);sc.add(tG);
+
+  // Signal rings
+  const rings=[];
+  for(let i=0;i<6;i++){
+    const rg=new THREE.Mesh(new THREE.TorusGeometry(1.5+i*1.8,.01,8,64),new THREE.MeshBasicMaterial({color:i%2===0?cols.orange:cols.teal,transparent:true,opacity:.08}));
+    rg.position.set(6,3.5,0);rg.rotation.x=Math.PI/2;rg.userData={speed:.3+i*.1};rings.push(rg);sc.add(rg);
+  }
+
+  // Particles
+  const pN=600,pp=new Float32Array(pN*3),pc=new Float32Array(pN*3);
+  const cArr=[new THREE.Color(cols.orange),new THREE.Color(cols.teal),new THREE.Color(cols.violet),new THREE.Color(cols.warm)];
+  for(let i=0;i<pN;i++){const rad=4+Math.random()*14,th=Math.random()*Math.PI*2,ph=Math.random()*Math.PI;pp[i*3]=rad*Math.sin(ph)*Math.cos(th);pp[i*3+1]=rad*Math.sin(ph)*Math.sin(th);pp[i*3+2]=rad*Math.cos(ph);const cl=cArr[i%4];pc[i*3]=cl.r;pc[i*3+1]=cl.g;pc[i*3+2]=cl.b;}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+  sc.add(new THREE.Points(pg,new THREE.PointsMaterial({size:.06,vertexColors:true,transparent:true,opacity:.6})));
+
+  // Orbiting spheres (data packets)
+  const streamG=new THREE.Group();
+  for(let i=0;i<16;i++){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(.06,4,4),new THREE.MeshBasicMaterial({color:cArr[i%4].getHex(),transparent:true,opacity:.7}));
+    s.userData={angle:i*(Math.PI*2/16),radius:2+Math.random()*3,speed:.5+Math.random()*.8,yOff:Math.random()*4-2};
+    streamG.add(s);
+  }
+  streamG.position.set(6,3.5,0);sc.add(streamG);
+
+  let mx=0,my=0,t=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
+  (function a(){requestAnimationFrame(a);if(!motionOk){r.render(sc,cam);return;}t+=.006;
+    tG.rotation.y=Math.sin(t*.3)*.15;ant.rotation.y=t*2;
+    rings.forEach((rg,i)=>{const s=1+Math.sin(t*rg.userData.speed+i)*.3;rg.scale.set(s,s,1);rg.material.opacity=.12-Math.sin(t*rg.userData.speed+i)*.06;});
+    streamG.children.forEach(s=>{const d=s.userData;d.angle+=.015*d.speed;s.position.x=Math.cos(d.angle)*d.radius;s.position.z=Math.sin(d.angle)*d.radius;s.position.y=d.yOff+Math.sin(t*2+d.angle)*.5;});
+    cam.position.x=5+mx*.6;cam.position.y=2+my*.4;cam.lookAt(4,1,0);r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   WHAT IS 5G — floating wave particles
+   ================================================================ */
+(function whatScene(){
+  const c=document.getElementById('what-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.z=20;
+  // sine wave of small spheres
+  const waveG=new THREE.Group();
+  for(let i=0;i<80;i++){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(.04,4,4),new THREE.MeshBasicMaterial({color:i%2?cols.orange:cols.teal,transparent:true,opacity:.35}));
+    s.position.x=(i-40)*.4;s.userData={idx:i};waveG.add(s);
+  }
+  sc.add(waveG);
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.02;
+    waveG.children.forEach(s=>{const i=s.userData.idx;s.position.y=Math.sin(t+i*.15)*2;s.position.z=Math.cos(t*.5+i*.1)*1;});
+    r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   PACKET JOURNEY — 3D scene: Phone → Tower → Core → Internet
+   with visible data packets flying along the path
+   ================================================================ */
+(function packetScene(){
+  const c=document.getElementById('packet-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+  cam.position.set(0,4,22);cam.lookAt(0,2,0);
+
+  const matW=col=>new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.3});
+  const matS=col=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7});
+
+  // Phone
+  const phone=new THREE.Group();
+  phone.add(new THREE.Mesh(new THREE.BoxGeometry(.6,1,.1),matW(cols.blue)));
+  // screen glow
+  phone.add(new THREE.Mesh(new THREE.PlaneGeometry(.5,.8),new THREE.MeshBasicMaterial({color:cols.blue,transparent:true,opacity:.15})));
+  phone.position.set(-8,1,0);sc.add(phone);
+
+  // Tower
+  const tower=new THREE.Group();
+  tower.add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,5,6,1,true),matW(cols.orange)));
+  const tTop=new THREE.Mesh(new THREE.CylinderGeometry(.4,.15,.8,6,1,true),matW(cols.teal));tTop.position.y=2.9;tower.add(tTop);
+  const tAnt=new THREE.Mesh(new THREE.ConeGeometry(.08,1.2,4,1,true),matW(cols.warm));tAnt.position.y=3.8;tower.add(tAnt);
+  // Tower signal rings
+  for(let i=0;i<4;i++){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.6+i*.7,.008,8,32),new THREE.MeshBasicMaterial({color:cols.orange,transparent:true,opacity:.06+i*.02}));
+    ring.position.y=3;ring.rotation.x=Math.PI/2;ring.userData={sp:.4+i*.15,base:.6+i*.7};tower.add(ring);
+  }
+  tower.position.set(-2,0,0);sc.add(tower);
+
+  // Core (cluster of spheres)
+  const coreG=new THREE.Group();
+  [{c:cols.violet,p:[0,.5,0]},{c:cols.violet,p:[.8,1.2,.3]},{c:cols.teal,p:[-.6,1.5,.1]}].forEach(d=>{
+    const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,1),matW(d.c));s.position.set(...d.p);coreG.add(s);
+  });
+  // core interconnect lines
+  const lMat=new THREE.LineBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.15});
+  [[0,.5,0,.8,1.2,.3],[.8,1.2,.3,-.6,1.5,.1],[-.6,1.5,.1,0,.5,0]].forEach(pts=>{
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    coreG.add(new THREE.Line(g,lMat));
+  });
+  coreG.position.set(4,0,0);sc.add(coreG);
+
+  // Internet globe
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(.8,16,16),matW(cols.warm));
+  globe.position.set(9,2,0);sc.add(globe);
+  const globeRing=new THREE.Mesh(new THREE.TorusGeometry(1,.01,8,48),new THREE.MeshBasicMaterial({color:cols.warm,transparent:true,opacity:.1}));
+  globeRing.position.copy(globe.position);sc.add(globeRing);
+
+  // DATA PATH — curves
+  const path1=new THREE.CatmullRomCurve3([new THREE.Vector3(-8,1.5,0),new THREE.Vector3(-5,3.5,1),new THREE.Vector3(-2,3,0)]); // phone→tower
+  const path2=new THREE.CatmullRomCurve3([new THREE.Vector3(-2,3,0),new THREE.Vector3(1,2.5,1),new THREE.Vector3(4,1.2,0)]); // tower→core
+  const path3=new THREE.CatmullRomCurve3([new THREE.Vector3(4,1.5,0),new THREE.Vector3(6.5,3,1),new THREE.Vector3(9,2,0)]); // core→internet
+
+  // Draw path lines
+  [path1,path2,path3].forEach((p,i)=>{
+    const pts=p.getPoints(40);const g=new THREE.BufferGeometry().setFromPoints(pts);
+    sc.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:[cols.blue,cols.violet,cols.teal][i],transparent:true,opacity:.12})));
+  });
+
+  // Flying packets
+  const packets=[];
+  function mkPacket(path,color,speed,offset){
+    const s=new THREE.Mesh(new THREE.OctahedronGeometry(.08,0),matS(color));
+    // packet trail
+    const trail=[];for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.SphereGeometry(.03,4,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.3-i*.05}));sc.add(t);trail.push(t);}
+    sc.add(s);packets.push({mesh:s,path,speed,t:offset,trail});
+  }
+  // Multiple packets on each path
+  for(let i=0;i<3;i++){mkPacket(path1,cols.blue,.003,i*.33);mkPacket(path2,cols.violet,.0025,i*.33);mkPacket(path3,cols.teal,.003,i*.33);}
+
+  // Labels
+  const labels=document.querySelectorAll('.packet-journey-label');
+  let scrollY=0;
+  const secEl=document.getElementById('packet-section');
+
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk){r.render(sc,cam);return;}t+=.005;
+    phone.rotation.y=Math.sin(t)*.2;phone.position.y=1+Math.sin(t*1.5)*.15;
+    tower.children.forEach(ch=>{if(ch.userData&&ch.userData.sp){const s=1+Math.sin(t*ch.userData.sp)*.3;ch.scale.set(s,s,1);}});
+    tAnt.rotation.y=t*3;
+    coreG.rotation.y=t*.3;coreG.children.forEach((ch,i)=>{if(ch.isMesh)ch.rotation.x=t*(1+i*.3);});
+    globe.rotation.y=t*.2;globeRing.rotation.x=t*.15;globeRing.rotation.z=Math.sin(t)*.3;
+    // move packets
+    packets.forEach(p=>{
+      p.t+=p.speed;if(p.t>1)p.t-=1;
+      const pos=p.path.getPoint(p.t);p.mesh.position.copy(pos);p.mesh.rotation.x=t*3;p.mesh.rotation.y=t*2;
+      p.trail.forEach((tr,i)=>{const tt=p.t-(.02*(i+1));const tp=tt<0?p.path.getPoint(tt+1):p.path.getPoint(tt);tr.position.copy(tp);});
+    });
+    r.render(sc,cam);
+  })();
+
+  // Show labels on scroll
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{labels.forEach(l=>l.classList.toggle('vis',e.isIntersecting));});},{threshold:.3});
+  if(secEl)obs.observe(secEl);
+
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   O-RAN — 3D exploded tower with layers
+   ================================================================ */
+(function oranScene(){
+  const c=document.getElementById('oran-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.set(0,4,16);cam.lookAt(0,3,0);
+
+  const matW=col=>new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.3});
+
+  // RU layer (top)
+  const ru=new THREE.Group();
+  ru.add(new THREE.Mesh(new THREE.CylinderGeometry(.5,.3,.8,6),matW(cols.orange)));
+  // antenna arrays
+  for(let i=0;i<3;i++){const a=new THREE.Mesh(new THREE.BoxGeometry(.15,.4,.02),matW(cols.orange));a.position.set(Math.cos(i*2.1)*.4,0,Math.sin(i*2.1)*.4);a.lookAt(0,0,0);ru.add(a);}
+  ru.position.y=6;sc.add(ru);
+
+  // DU layer (middle)
+  const du=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,1.2),matW(cols.teal));
+  du.position.y=4;sc.add(du);
+
+  // CU layer (bottom)
+  const cu=new THREE.Mesh(new THREE.BoxGeometry(1.6,1,1.6),matW(cols.violet));
+  cu.position.y=1.8;sc.add(cu);
+
+  // RIC (orbiting)
+  const ric=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,1),matW(cols.warm));
+  ric.position.set(2,4,0);sc.add(ric);
+
+  // Data flow lines between layers
+  const flowPts=[[0,5.5,0,0,4.4,0],[0,3.5,0,0,2.4,0]];
+  flowPts.forEach(pts=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));sc.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.08})));});
+
+  // Data packets flowing between layers
+  const oranPackets=[];
+  for(let i=0;i<8;i++){
+    const s=new THREE.Mesh(new THREE.SphereGeometry(.04,4,4),new THREE.MeshBasicMaterial({color:[cols.orange,cols.teal,cols.violet,cols.warm][i%4],transparent:true,opacity:.8}));
+    s.userData={phase:i*.5,yMin:1.8,yMax:6,speed:.008+Math.random()*.004};sc.add(s);oranPackets.push(s);
+  }
+
+  // Click layer cards to highlight
+  document.querySelectorAll('.oran-layer-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      document.querySelectorAll('.oran-layer-card').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');
+    });
+  });
+
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.005;
+    ru.rotation.y=t*.5;
+    du.rotation.y=-t*.3;
+    cu.rotation.y=t*.2;
+    ric.position.x=Math.cos(t)*2.5;ric.position.z=Math.sin(t)*2.5;ric.rotation.x=t*2;
+    oranPackets.forEach(p=>{
+      p.userData.phase+=p.userData.speed;if(p.userData.phase>1)p.userData.phase-=1;
+      const y=p.userData.yMin+(p.userData.yMax-p.userData.yMin)*p.userData.phase;
+      p.position.set(Math.sin(p.userData.phase*8)*.3,y,Math.cos(p.userData.phase*6)*.3);
+    });
+    r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   5G CORE — floating connected nodes
+   ================================================================ */
+(function coreScene(){
+  const c=document.getElementById('core-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.z=20;
+  for(let i=0;i<40;i++){
+    const s=new THREE.Mesh(new THREE.OctahedronGeometry(.06,0),new THREE.MeshBasicMaterial({color:[cols.violet,cols.teal,cols.orange][i%3],transparent:true,opacity:.25}));
+    s.position.set((Math.random()-.5)*25,(Math.random()-.5)*15,(Math.random()-.5)*10);
+    s.userData={vx:(Math.random()-.5)*.005,vy:.005+Math.random()*.01};sc.add(s);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.003;
+    sc.children.forEach(s=>{if(!s.isMesh)return;s.position.y+=s.userData.vy;s.position.x+=s.userData.vx;s.rotation.x=t;if(s.position.y>8)s.position.y=-8;});
+    r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   BANDWIDTH — 3D wave field background
+   ================================================================ */
+(function bwScene(){
+  const c=document.getElementById('bw-bg-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.set(0,8,18);cam.lookAt(0,0,0);
+  // Grid of points that form a wave
+  const gN=40;const pp=new Float32Array(gN*gN*3);const pc=new Float32Array(gN*gN*3);
+  for(let i=0;i<gN;i++)for(let j=0;j<gN;j++){
+    const idx=(i*gN+j)*3;pp[idx]=(i-gN/2)*.5;pp[idx+1]=0;pp[idx+2]=(j-gN/2)*.5;
+    const c=new THREE.Color().setHSL(.07+j/gN*.15,0.8,0.5);pc[idx]=c.r;pc[idx+1]=c.g;pc[idx+2]=c.b;
+  }
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+  const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.08,vertexColors:true,transparent:true,opacity:.4}));
+  sc.add(pts);
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.015;
+    const pos=pg.attributes.position;
+    for(let i=0;i<gN;i++)for(let j=0;j<gN;j++){
+      const idx=(i*gN+j)*3;
+      pos.array[idx+1]=Math.sin(t+i*.2)*Math.cos(t*.5+j*.15)*.8;
+    }
+    pos.needsUpdate=true;r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   SLICING — 3D layered planes
+   ================================================================ */
+(function sliceScene(){
+  const c=document.getElementById('slice-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.set(0,0,12);
+  const layers=[{color:cols.orange,y:2},{color:cols.teal,y:0},{color:cols.violet,y:-2}];
+  layers.forEach(l=>{
+    const plane=new THREE.Mesh(new THREE.PlaneGeometry(8,.4,20,1),new THREE.MeshBasicMaterial({color:l.color,wireframe:true,transparent:true,opacity:.08}));
+    plane.position.y=l.y;sc.add(plane);
+    // packets on each slice
+    for(let i=0;i<6;i++){
+      const s=new THREE.Mesh(new THREE.SphereGeometry(.05,4,4),new THREE.MeshBasicMaterial({color:l.color,transparent:true,opacity:.6}));
+      s.position.set(-4+Math.random()*8,l.y,0);s.userData={speed:.01+Math.random()*.02,baseY:l.y};sc.add(s);
+    }
+  });
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.005;
+    sc.children.forEach(ch=>{if(!ch.isMesh||!ch.userData.speed)return;ch.position.x+=ch.userData.speed;if(ch.position.x>5)ch.position.x=-5;ch.position.y=ch.userData.baseY+Math.sin(t*3+ch.position.x)*.1;});
+    r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+/* ================================================================
+   NETPULSE — floating dashboard particles
+   ================================================================ */
+(function npScene(){
+  const c=document.getElementById('np-canvas');if(!c||typeof THREE==='undefined')return;
+  const r=mkR(c,innerWidth,innerHeight);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.z=18;
+  for(let i=0;i<50;i++){
+    const s=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.06),new THREE.MeshBasicMaterial({color:[cols.orange,cols.teal][i%2],wireframe:true,transparent:true,opacity:.15}));
+    s.position.set((Math.random()-.5)*20,(Math.random()-.5)*15,(Math.random()-.5)*8);
+    s.userData={vy:.003+Math.random()*.008,vx:(Math.random()-.5)*.003};sc.add(s);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);if(!motionOk)return r.render(sc,cam);t+=.004;
+    sc.children.forEach(s=>{if(!s.isMesh)return;s.position.y+=s.userData.vy;s.position.x+=s.userData.vx;s.rotation.x=t;s.rotation.y=t*1.3;if(s.position.y>8)s.position.y=-8;});
+    r.render(sc,cam);
+  })();
+  addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+})();
+
+
+/* ================================================================
+   2D WAVEFORM CANVAS — Live bandwidth viz
+   ================================================================ */
+(function waveViz(){
+  const cv=document.getElementById('waveCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let bandConfig={freq:4,amp:30,color:'#00d4aa',speed:0.03,noise:0.3};
+  const bands={
+    sub6:{freq:4,amp:30,color:'#00d4aa',speed:.03,noise:.3},
+    mmwave:{freq:12,amp:20,color:'#ff6b35',speed:.06,noise:.5},
+    low:{freq:2,amp:40,color:'#8b5cf6',speed:.015,noise:.15}
+  };
+  let t=0;
+  function draw(){
+    requestAnimationFrame(draw);if(!motionOk)return;
+    t+=bandConfig.speed;
+    const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+    // Draw multiple overlapping waves
+    for(let w=0;w<3;w++){
+      ctx.beginPath();ctx.strokeStyle=bandConfig.color;ctx.globalAlpha=.3-w*.08;ctx.lineWidth=2-w*.5;
+      for(let x=0;x<W;x++){
+        const y=H/2+Math.sin(t+x*.01*bandConfig.freq+w)*(bandConfig.amp-w*5)+Math.sin(t*2+x*.03)*(bandConfig.amp*bandConfig.noise);
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  draw();
+
+  // Band selector
+  document.querySelectorAll('.bw-band').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.bw-band').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      bandConfig=bands[b.dataset.band];
+      document.getElementById('bw-band-name').textContent=b.querySelector('h4').textContent;
+    });
+  });
+  // Animate meter fills on scroll
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;e.target.querySelectorAll('.bw-meter-fill').forEach(f=>{f.style.width=f.dataset.w;});obs.unobserve(e.target);});},{threshold:.3});
+  document.querySelectorAll('.bw-band').forEach(b=>obs.observe(b));
+})();
+
+
+/* ================================================================
+   UI INTERACTIONS
+   ================================================================ */
+
+// Scroll reveal
+const reveals=document.querySelectorAll('.reveal');
+const rObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');rObs.unobserve(e.target);}});},{threshold:.12});
+reveals.forEach(el=>rObs.observe(el));
+
+// Scroll progress + dots
+const sf=document.getElementById('sf');
+const secs=['hero','what','packet-section','oran','core','bandwidth','slicing','netpulse'];
+const dots=document.querySelectorAll('.side-dot');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;sf.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';
+  let a=0;secs.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)a=i;});
+  dots.forEach((d,i)=>d.classList.toggle('on',i===a));
+},{passive:true});
+dots.forEach(d=>d.addEventListener('click',()=>{const el=document.getElementById(d.dataset.s);if(el)el.scrollIntoView({behavior:'smooth'});}));
+
+// 4G vs 5G bars
+const barObs=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;e.target.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.dataset.w;});barObs.unobserve(e.target);});},{threshold:.3});
+document.querySelectorAll('.what-card').forEach(c=>barObs.observe(c));
+
+// Core cards + SVG nodes
+document.querySelectorAll('[data-cc]').forEach(n=>{n.addEventListener('click',()=>{const i=n.dataset.cc;document.querySelectorAll('.core-card').forEach(c=>c.classList.toggle('active',c.dataset.ci===i));});});
+document.querySelectorAll('.core-card').forEach(c=>{c.addEventListener('click',()=>{document.querySelectorAll('.core-card').forEach(x=>x.classList.remove('active'));c.classList.add('active');});});
+
+// Network slicing
+const sliceData={
+  embb:{title:'Enhanced Mobile Broadband',desc:'Maximum bandwidth for consumers. 4K/8K streaming, immersive AR/VR, cloud gaming — all at once, without buffering.',stats:[{v:'20 Gbps',l:'Peak speed'},{v:'4 ms',l:'Latency'},{v:'99.9%',l:'Reliability'}],uses:['Video Streaming','AR / VR','Cloud Gaming','Large Downloads']},
+  urllc:{title:'Ultra-Reliable Low Latency',desc:'When a millisecond means life or death. Remote surgery, autonomous vehicles, industrial robots — zero tolerance for delay.',stats:[{v:'1 ms',l:'Latency'},{v:'99.9999%',l:'Reliability'},{v:'~1 Gbps',l:'Speed'}],uses:['Remote Surgery','Self-Driving Cars','Factory Robots','Drone Control']},
+  mmtc:{title:'Massive Machine-Type Comms',desc:'A million sensors per km² — each sending tiny bits of data. Smart cities, precision agriculture, environmental monitoring.',stats:[{v:'1M /km²',l:'Density'},{v:'10+ yrs',l:'Battery'},{v:'Low',l:'Bandwidth'}],uses:['Smart Cities','Ag Sensors','Asset Tracking','Meters']}
+};
+function renderSlice(key){const d=sliceData[key],el=document.getElementById('sliceDetail');el.innerHTML=`<h3>${d.title}</h3><p>${d.desc}</p><div class="slice-stats">${d.stats.map(s=>`<div class="s-stat"><div class="val">${s.v}</div><div class="lbl">${s.l}</div></div>`).join('')}</div><div class="slice-uses">${d.uses.map(u=>`<span class="slice-use">${u}</span>`).join('')}</div>`;}
+renderSlice('embb');
+document.querySelectorAll('.slice-opt').forEach(o=>{o.addEventListener('click',()=>{document.querySelectorAll('.slice-opt').forEach(x=>x.classList.remove('on'));o.classList.add('on');renderSlice(o.dataset.sl);});});
+
+})();
+</script>
+</body>
+</html>
