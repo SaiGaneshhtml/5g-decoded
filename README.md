@@ -1,6 +1,6 @@
 # 5G Decoded — Understanding 5G Technology
 
-<!-- portfolio-status: started -->
+<!-- portfolio-status: done -->
 
 An immersive, scroll-driven explainer that breaks down 5G architecture — from radio signals to network slicing — through animated visuals and clear language.
 
