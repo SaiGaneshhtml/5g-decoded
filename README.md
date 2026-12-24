@@ -8,6 +8,8 @@
 
 Follow one little message from your phone to the internet, through a 3D world you can turn, pick and take apart. No jargon needed.
 
+<a href="https://5g-decoded.netlify.app"><img src="docs/open-demo.svg" alt="Open live demo" height="52"></a>
+
 **Live site: [5g-decoded.netlify.app](https://5g-decoded.netlify.app)**
 
 [![The town: a phone, a radio tower and a small message with a face](docs/screenshots/start.webp)](https://5g-decoded.netlify.app)
